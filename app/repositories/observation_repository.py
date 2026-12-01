@@ -8,7 +8,13 @@ from __future__ import annotations
 from sqlalchemy import ColumnElement, Select, func, select
 from sqlalchemy.orm import Session
 
-from app.domain import FilterOptions, ObservationCriteria, ObservationListItem, Option
+from app.domain import (
+    FilterOptions,
+    IndicatorInfo,
+    ObservationCriteria,
+    ObservationListItem,
+    Option,
+)
 from app.models import Country, Indicator, Observation, Sex
 
 # Ends with the primary key so that the order is total: with LIMIT and OFFSET,
@@ -88,17 +94,25 @@ class ObservationRepository:
         )
         return self._session.scalar(query) or 0
 
-    def list_countries(self) -> tuple[Option, ...]:
-        rows = self._session.execute(
-            select(Country.iso3, Country.name).order_by(Country.name)
-        )
-        return tuple(Option(value=iso3, label=name) for iso3, name in rows)
+    def list_countries(self, region: str | None = None) -> tuple[Option, ...]:
+        """All countries, or only those of one region."""
+        query = select(Country.iso3, Country.name).order_by(Country.name)
+        if region is not None:
+            query = query.where(Country.region == region)
+        return tuple(Option(value=iso3, label=name) for iso3, name in self._session.execute(query))
 
     def list_indicators(self) -> tuple[Option, ...]:
         rows = self._session.execute(
             select(Indicator.code, Indicator.name).order_by(Indicator.code)
         )
         return tuple(Option(value=code, label=f"{name} ({code})") for code, name in rows)
+
+    def list_indicator_infos(self) -> tuple[IndicatorInfo, ...]:
+        """Indicators with their plain name (the form list shows "name (code)")."""
+        rows = self._session.execute(
+            select(Indicator.code, Indicator.name, Indicator.unit).order_by(Indicator.code)
+        )
+        return tuple(IndicatorInfo(code, name, unit) for code, name, unit in rows)
 
     def list_regions(self) -> tuple[Option, ...]:
         rows = self._session.scalars(
@@ -114,4 +128,4 @@ class ObservationRepository:
             countries=self.list_countries(),
             indicators=self.list_indicators(),
             regions=self.list_regions(),
-        )
+        ) 

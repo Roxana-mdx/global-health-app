@@ -7,7 +7,13 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from app.domain import FilterOptions, ObservationCriteria, ObservationListItem
+from app.domain import (
+    FilterOptions,
+    IndicatorInfo,
+    ObservationCriteria,
+    ObservationListItem,
+    Option,
+)
 from app.repositories.observation_repository import ObservationRepository
 
 DEFAULT_PAGE_SIZE = 50
@@ -67,3 +73,13 @@ class ObservationService:
     def get_filter_options(self) -> FilterOptions:
         """The lists shown in the filter form."""
         return self._repository.get_filter_options()
+
+    def list_regions(self) -> tuple[Option, ...]:
+        return self._repository.list_regions()
+
+    def list_countries(self, region: str | None = None) -> tuple[Option, ...]:
+        """All countries, or only those of ``region``."""
+        return self._repository.list_countries(region)
+
+    def list_indicator_infos(self) -> tuple[IndicatorInfo, ...]:
+        return self._repository.list_indicator_infos() 

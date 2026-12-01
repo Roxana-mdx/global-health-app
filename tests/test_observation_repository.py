@@ -108,3 +108,17 @@ def test_sex_can_be_combined_with_other_filters(repository) -> None:
     items = repository.find(criteria, limit=100, offset=0)
 
     assert _keys(items) == [("ROU", ENDO, 2019, Sex.FEMALE)]
+
+
+def test_countries_can_be_limited_to_a_region(repository) -> None:
+    countries = repository.list_countries("Europe & Central Asia")
+
+    assert [c.value for c in countries] == ["FRA", "ROU"]
+
+
+def test_indicator_infos_have_the_plain_name(repository) -> None:
+    infos = repository.list_indicator_infos()
+
+    assert [i.code for i in infos] == [ENDO, HEALTH]
+    assert infos[1].name == "Current health expenditure (% of GDP)"
+    assert infos[1].unit == "% of GDP"

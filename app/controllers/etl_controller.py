@@ -11,7 +11,7 @@ from app.dependencies import get_etl_service
 from app.services.etl_service import EtlService
 from etl.step_result import StepResult
 
-router = APIRouter(prefix="/actions")
+router = APIRouter(prefix="/actions", include_in_schema=False)
 
 
 def _render_step_results(

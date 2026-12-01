@@ -28,4 +28,4 @@ def get_period_average_service(
 
 
 def get_etl_service() -> EtlService:
-    return EtlService()
+    return EtlService() 

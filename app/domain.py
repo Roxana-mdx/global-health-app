@@ -86,3 +86,4 @@ class PeriodAverage:
     average: Decimal
     observation_count: int
 
+ 

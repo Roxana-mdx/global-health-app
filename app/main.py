@@ -2,19 +2,22 @@
 from fastapi import FastAPI
 
 from app.controllers import etl_controller, observation_controller
+from app.controllers.api import API_DOCS_URL, reference_data_api
 
 
 def create_app() -> FastAPI:
-    # No JSON API in this lab, so no OpenAPI schema or /docs pages either.
+    # The JSON API is described at /api/openapi.json and can be tried at /api/docs.
+    # The HTML routers use include_in_schema=False, so only the JSON routes appear there.
     app = FastAPI(
         title="Global Health Data Platform",
-        openapi_url=None,
-        docs_url=None,
+        openapi_url="/api/openapi.json",
+        docs_url=API_DOCS_URL,
         redoc_url=None,
     )
     app.include_router(observation_controller.router)
     app.include_router(etl_controller.router)
+    app.include_router(reference_data_api.router)
     return app
 
 
-app = create_app()
+app = create_app() 
