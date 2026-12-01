@@ -122,3 +122,25 @@ version of the database; `alembic upgrade head` applies pending migrations.
   exported with `pg_dump`
 - `notebooks/`: exploration notebook
 - `docs/`: task results (`lab2_results.md`) and prompts documents (`prompts/`)
+
+## Lab 3: web pages and layered architecture
+
+Run the app:
+
+    uvicorn app.main:app --reload
+
+Then open http://127.0.0.1:8000. Stop it with Ctrl+C.
+
+Run the tests (needs the PostgreSQL server running):
+
+    python -m pytest
+
+Layers (dependencies point one way only):
+
+    app/controllers/, app/templates/   presentation (HTTP, HTML)
+    app/services/                      business rules (paging, ETL steps)
+    app/repositories/                  database queries
+    app/models.py, app/database.py     tables and connection
+    app/domain.py                      plain types shared by the layers
+
+`tests/test_architecture.py` fails if a lower layer imports FastAPI, a controller or `app.dependencies`.
