@@ -54,3 +54,35 @@ class FilterOptions:
     countries: tuple[Option, ...] = ()
     indicators: tuple[Option, ...] = ()
     regions: tuple[Option, ...] = ()
+
+
+@dataclass(frozen=True)
+class IndicatorInfo:
+    """The indicator details a report needs."""
+
+    code: str
+    name: str
+    unit: str | None
+
+
+@dataclass(frozen=True)
+class PeriodAverageQuery:
+    """Request: the average of one indicator per period of years, for some countries."""
+
+    indicator_code: str
+    country_iso3s: tuple[str, ...]
+    first_year: int
+    last_year: int
+    period_years: int
+
+
+@dataclass(frozen=True)
+class PeriodAverage:
+    """One row of the result: the average of one country in one period."""
+
+    country_iso3: str
+    country_name: str
+    period_start: int
+    average: Decimal
+    observation_count: int
+
