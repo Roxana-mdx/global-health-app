@@ -6,8 +6,8 @@ health-system indicators (World Bank) in a PostgreSQL database, ready for a REST
 API, analysis and machine learning in later labs.
 
 - Lab 1: environment, PostgreSQL, schema, repository
-- Lab 2: extracting, cleaning and storing the data (this version)
-
+- Lab 2: extracting, cleaning and storing the data
+- Lab 3: web pages and a layered architecture (this version)
 ## Data
 
 | Source | Content | How it is obtained |
@@ -113,17 +113,28 @@ version of the database; `alembic upgrade head` applies pending migrations.
 
 ## Structure
 
-- `app/`: database connection (`database.py`) and SQLAlchemy models (`models.py`)
+- `app/`: `database.py` (connection), `models.py` (SQLAlchemy models), `domain.py`
+  (plain types shared by the layers), `main.py` (creates the FastAPI app),
+  `dependencies.py` (wires the layers together)
+  - `controllers/`: web routes, forms and `templating.py`
+  - `templates/`: Jinja2 pages
+  - `services/`: observation paging and filter options, extract and load steps
+  - `repositories/`: database queries
 - `etl/`: `extract_*.py` (download), `transform_*.py` (raw file to normalized
   table), `clean.py` (cleaning and outlier flag), `load.py` (upserts, import log),
-  `import_*.py` (one script per source), `json_types.py` (JSON helpers)
+  `import_*.py` (one script per source, each with `import_all()`),
+  `import_runner.py` and `step_result.py` (shared import loop and its results),
+  `json_types.py` (JSON helpers)
+- `tests/`: tests for each layer and the architecture test
 - `alembic/`: database migrations
 - `db/schema.sql`: design reference of the database; `schema_dump.sql`: schema
   exported with `pg_dump`
 - `notebooks/`: exploration notebook
-- `docs/`: task results (`lab2_results.md`) and prompts documents (`prompts/`)
+- `docs/`: task results (`lab2_results.md`, `lab3_results.md`), screenshots
+  (`img/`) and prompts documents (`prompts/`)
 
-## Lab 3: web pages and layered architecture
+## Running the web application
+The home page lists the observations with filters (country, region, indicator, years, sex) and paging, and has buttons that run the extract and load steps.
 
 Run the app:
 
