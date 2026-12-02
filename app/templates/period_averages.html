@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Averages per period{% endblock %}
+
+{% block head %}
+<style>
+    /* Chart colours, one set per colour scheme: the script only refers to --series-1 ... --series-8. */
+    :root {
+        --series-1: #0072b2; --series-2: #d55e00; --series-3: #009e73; --series-4: #cc79a7;
+        --series-5: #e69f00; --series-6: #56b4e9; --series-7: #7a5195; --series-8: #6b6b6b;
+    }
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+            --series-1: #56b4e9; --series-2: #ff8c42; --series-3: #2fd1a0; --series-4: #e89bc5;
+            --series-5: #ffc24d; --series-6: #8fd0f5; --series-7: #b79ad9; --series-8: #b8b8b8;
+        }
+    }
+    :root[data-theme="dark"] {
+        --series-1: #56b4e9; --series-2: #ff8c42; --series-3: #2fd1a0; --series-4: #e89bc5;
+        --series-5: #ffc24d; --series-6: #8fd0f5; --series-7: #b79ad9; --series-8: #b8b8b8;
+    }
+    .chart-box { position: relative; height: 24rem; margin-bottom: 1.5rem; }
+    #averages-table { width: 100%; }
+    #averages-table .number { text-align: right; font-variant-numeric: tabular-nums; }
+    #status.error { color: var(--pico-del-color); }
+</style>
+{% endblock %}
+
+{% block content %}
+<section id="period-averages-page"
+         data-first-year="{{ first_year }}"
+         data-last-year="{{ last_year }}"
+         data-max-countries="{{ max_countries }}">
+    <h1>Averages per period</h1>
+    <p>
+        The average of an indicator over periods of years, for the countries you pick
+        (up to {{ max_countries }} on the chart). This page is built in the browser: the data comes
+        as JSON from the <a href="{{ api_docs_url }}">REST API</a>.
+    </p>
+    <noscript>
+        <p><strong>This page needs JavaScript.</strong>
+           The <a href="/">Observations</a> page works without it.</p>
+    </noscript>
+
+    <div class="grid">
+        <label>Indicator <select id="indicator"></select></label>
+        <label>Region <select id="region"></select></label>
+        <label>Period length <select id="period-years"></select></label>
+    </div>
+    <details class="dropdown">
+        <summary id="country-summary">Choose countries</summary>
+        <ul id="country-list"></ul>
+    </details>
+
+    <p id="status" role="status" aria-live="polite">Loading…</p>
+
+    <div class="chart-box">
+        <canvas id="averages-chart" role="img"
+                aria-label="Line chart of the averages per period; the same values are in the table below."></canvas>
+    </div>
+    <table id="averages-table" class="striped"></table>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script type="module" src="{{ url_for('static', path='js/period-averages-page.js') }}"></script>
+{% endblock %}

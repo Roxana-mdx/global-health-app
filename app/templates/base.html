@@ -6,16 +6,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Global Health Data Platform{% endblock %}</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css">
+    {% block head %}{% endblock %}
 </head>
 <body>
 <header class="container">
-    <nav>
+    <nav aria-label="Main">
         <ul><li><strong><a href="/">Global Health Data Platform</a></strong></li></ul>
-        <ul><li>Endometriosis burden and health spending, 1990–2023</li></ul>
+        <ul>
+            <li><a href="/" {% if request.url.path == "/" %}aria-current="page"{% endif %}>Observations</a></li>
+            <li><a href="/period-averages"
+                   {% if request.url.path == "/period-averages" %}aria-current="page"{% endif %}>Averages per period</a></li>
+            <li><a href="/api/docs">API</a></li>
+        </ul>
     </nav>
+    <p><small>Endometriosis burden and health spending, 1990–2023</small></p>
 </header>
 <main class="container">
     {% block content %}{% endblock %}
 </main>
 </body>
-</html>
+</html> 
