@@ -42,7 +42,7 @@ The button sends `POST /actions/load`. `transform_and_load()` in `app/controller
 5. **Drop-down list from `FilterOptions.regions`.** `ObservationRepository.list_regions()` selects the distinct non-null `country.region` values in order and returns `Option(value=region, label=region)`; `ObservationService.get_filter_options()` returns them in a `FilterOptions`, the controller passes them to the template as `options`, and the template loops over `options.regions` to write the `<option>` tags.
 6. **Why the filter is kept on the next page.** In `show_observations()`, `page_url(number)` uses `request.url.include_query_params(page=number)`, which keeps every other query parameter. The "Next" link is therefore `/?region=Sub-Saharan+Africa&page=2`. The server remembers nothing between requests: the criteria are rebuilt from the query string each time.
 
-Check in the browser: `http://127.0.0.1:8000/?region=Sub-Saharan+Africa`, then "Next": <write what you saw, e.g. the URL of page 2 still contains `region=Sub-Saharan+Africa`, the "Region" field still shows Sub-Saharan Africa and all rows belong to countries of that region>.
+Check in the browser: `http://127.0.0.1:8000/?region=Sub-Saharan+Africa`, then "Next": the URL of page 2 still contains `region=Sub-Saharan+Africa`, the "Region" field still shows Sub-Saharan Africa and all rows belong to countries of that region.
 
 ## Task 3.4: Architecture test
 
