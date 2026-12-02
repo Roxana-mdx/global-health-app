@@ -13,7 +13,7 @@ from app.domain import ObservationCriteria, Option
 from app.models import Sex
 from app.services.observation_service import ObservationService
 
-router = APIRouter(include_in_schema=False)
+router = APIRouter(include_in_schema=False) 
 
 _SEX_LABELS = {Sex.BOTH: "Both sexes", Sex.MALE: "Male", Sex.FEMALE: "Female"}
 SEX_OPTIONS = tuple(
