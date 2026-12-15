@@ -7,7 +7,8 @@ API, analysis and machine learning in later labs.
 
 - Lab 1: environment, PostgreSQL, schema, repository
 - Lab 2: extracting, cleaning and storing the data
-- Lab 3: web pages and a layered architecture (this version)
+- Lab 3: web pages and a layered architecture
+- Lab 4: a REST API and a client-side rendered page (this version)
 ## Data
 
 | Source | Content | How it is obtained |
@@ -116,9 +117,13 @@ version of the database; `alembic upgrade head` applies pending migrations.
 - `app/`: `database.py` (connection), `models.py` (SQLAlchemy models), `domain.py`
   (plain types shared by the layers), `main.py` (creates the FastAPI app),
   `dependencies.py` (wires the layers together)
-  - `controllers/`: web routes, forms and `templating.py`
+  - `controllers/`: HTML pages (`observation_controller.py`, `etl_controller.py`,
+    `period_average_page_controller.py`) and `api/` (the REST API: `reference_data_api.py`,
+    `period_average_api.py` and the DTOs in `schemas.py`)
   - `templates/`: Jinja2 pages
-  - `services/`: observation paging and filter options, extract and load steps
+  - `static/js/`: the JavaScript of the client-side page (`api-client.js`,
+    `period-averages-model.js`, `-view.js`, `-page.js`)
+  - `services/`: observation paging and lookup lists, period averages, extract and load steps
   - `repositories/`: database queries
 - `etl/`: `extract_*.py` (download), `transform_*.py` (raw file to normalized
   table), `clean.py` (cleaning and outlier flag), `load.py` (upserts, import log),
@@ -155,3 +160,18 @@ Layers (dependencies point one way only):
     app/domain.py                      plain types shared by the layers
 
 `tests/test_architecture.py` fails if a lower layer imports FastAPI, a controller or `app.dependencies`.
+
+## REST API and the client-side page
+
+The JSON API is described (OpenAPI) at http://127.0.0.1:8000/api/docs, where each endpoint can be tried with *Try it out*:
+
+| Endpoint | Answer |
+|---|---|
+| `GET /api/regions` | the regions |
+| `GET /api/countries?region=...` | the countries, all or of one region (`iso3`, `name`) |
+| `GET /api/indicators` | the indicators (`code`, `name`) |
+| `GET /api/indicators/{code}/period-averages?country=ROU&country=FRA&first_year=1990&last_year=2023&period_years=5` | the average of the indicator per period, one series per country |
+
+Errors: `404` for an unknown indicator, `422` for invalid values (for example `first_year` after `last_year`, more than 20 countries, `period_years` below 1).
+
+The page http://127.0.0.1:8000/period-averages is built in the browser: the server sends only a shell, and the JavaScript in `app/static/js/` gets the data from the API with `fetch()` and draws the table and the chart (Chart.js, from a CDN, so an internet connection is needed). The navigation bar switches between it and the server-side *Observations* page.
