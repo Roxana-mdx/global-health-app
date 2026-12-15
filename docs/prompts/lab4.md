@@ -42,7 +42,7 @@ All the code of this lab was written by an AI assistant from the fragments and t
 - Date: 2026-12-02
 - Prompt: [pasted the output of `python -m pytest`: 109 passed]
 - Result: `app/templates/base.html` (navigation), `app/templates/period_averages.html`, `app/controllers/period_average_page_controller.py`, `app/main.py` (static files), `app/static/js/api-client.js`, `period-averages-model.js`, `period-averages-view.js`, `period-averages-page.js`, and `tests/test_period_average_page_controller.py`. Commits: `5e3dc62` "Lab 4: client-side data access and model (frontend)" and `03bfc03` "Lab 4: client-side rendered filters, table and chart (frontend)".
-- Your changes: I opened `/period-averages` in the browser and checked the drop-downs, the countries, the table and the chart. The first run of the tests had one failure (Prompt 8).
+- Your changes: I opened `/period-averages` in the browser and checked the drop-downs, the countries, the table and the chart. The first run of the tests had one failure (Prompt 7).
 
 ## Prompt 7 – a failing test
 - Tool and model: Claude (claude.ai), Claude Sonnet 5.5 (`claude-sonnet-5-5`)
