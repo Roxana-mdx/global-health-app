@@ -87,3 +87,73 @@ class PeriodAverage:
     observation_count: int
 
  
+
+
+@dataclass(frozen=True)
+class CountryValue:
+    """The mean of one indicator for one country over a range of years."""
+
+    country_iso3: str
+    country_name: str
+    region: str | None
+    indicator_code: str
+    value: float
+
+
+@dataclass(frozen=True)
+class RelationshipQuery:
+    """Request: how does ``y`` go with ``x``, optionally at the same level of ``control``?"""
+
+    x_code: str
+    y_code: str
+    first_year: int
+    last_year: int
+    control_code: str | None = None
+
+
+@dataclass(frozen=True)
+class Correlation:
+    coefficient: float
+    p_value: float
+
+
+@dataclass(frozen=True)
+class SlopeEstimate:
+    """The change of y when x grows by one unit, with its 95% confidence interval."""
+
+    value: float
+    ci_low: float
+    ci_high: float
+    p_value: float
+
+
+@dataclass(frozen=True)
+class CountryPoint:
+    """One country of the scatter plot (x and y as they are analysed, log10 included)."""
+
+    country_iso3: str
+    country_name: str
+    region: str | None
+    x: float
+    y: float
+
+
+@dataclass(frozen=True)
+class Relationship:
+    """The answer: correlations, the simple slope and, with a control, the controlled slope."""
+
+    x: IndicatorInfo
+    y: IndicatorInfo
+    control: IndicatorInfo | None
+    log10_codes: tuple[str, ...]  # indicators analysed as log10 of their values
+    sexes: tuple[tuple[str, Sex], ...]  # the sex averaged for each indicator
+    first_year: int
+    last_year: int
+    n: int
+    pearson: Correlation
+    spearman: Correlation
+    intercept: float
+    slope: SlopeEstimate
+    controlled_slope: SlopeEstimate | None
+    points: tuple[CountryPoint, ...]
+
