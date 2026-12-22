@@ -186,3 +186,14 @@ def test_an_indicator_without_any_value_is_rejected() -> None:
 
     with pytest.raises(InvalidQueryError, match=Y):
         service.relationship(_query())
+
+
+@pytest.mark.parametrize("flat", [X, Y])
+def test_an_indicator_with_the_same_value_everywhere_is_rejected(flat) -> None:
+    # A correlation with a constant is not defined (NaN), and NaN cannot travel as JSON.
+    values = {X: list(range(12)), Y: list(range(12))}
+    values[flat] = [5.0] * 12
+    service, _ = _service(_rows(X, values[X]) + _rows(Y, values[Y]))
+
+    with pytest.raises(InvalidQueryError, match=f"{flat} has the same value"):
+        service.relationship(_query())

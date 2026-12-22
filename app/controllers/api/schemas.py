@@ -4,10 +4,11 @@ They are part of the presentation layer and are built from the types of the
 service layer. Clients depend on these field names, not on the domain types.
 """
 from decimal import Decimal
+from typing import Any
 
 from pydantic import BaseModel
 
-from app.domain import IndicatorInfo, Option
+from app.domain import Correlation, IndicatorInfo, Option, Relationship, SlopeEstimate
 from app.services.period_average_service import (
     CountrySeries,
     Period,
@@ -78,6 +79,71 @@ class PeriodAveragesResponse(BaseModel):
             indicator=IndicatorDetailResponse.from_domain(report.indicator),
             periods=[PeriodResponse.from_domain(p) for p in report.periods],
             series=[CountrySeriesResponse.from_domain(s) for s in report.series],
+        )
+
+
+class CorrelationResponse(BaseModel):
+    coefficient: float
+    p_value: float
+
+    @classmethod
+    def from_domain(cls, correlation: Correlation) -> "CorrelationResponse":
+        return cls(coefficient=correlation.coefficient, p_value=correlation.p_value)
+
+
+class SlopeResponse(BaseModel):
+    value: float
+    ci_low: float
+    ci_high: float
+    p_value: float
+
+    @classmethod
+    def from_domain(cls, slope: SlopeEstimate) -> "SlopeResponse":
+        return cls(
+            value=slope.value, ci_low=slope.ci_low, ci_high=slope.ci_high, p_value=slope.p_value
+        )
+
+
+class RelationshipResponse(BaseModel):
+    x: IndicatorDetailResponse
+    y: IndicatorDetailResponse
+    control: IndicatorDetailResponse | None
+    log10_codes: list[str]
+    sexes: dict[str, str]  # indicator code -> the sex code that was averaged
+    first_year: int
+    last_year: int
+    n: int
+    pearson: CorrelationResponse
+    spearman: CorrelationResponse
+    intercept: float
+    slope: SlopeResponse
+    controlled_slope: SlopeResponse | None
+    figure: dict[str, Any]  # a Plotly figure: {"data": [...], "layout": {...}}
+
+    @classmethod
+    def from_domain(
+        cls, relationship: Relationship, figure: dict[str, Any]
+    ) -> "RelationshipResponse":
+        controlled = relationship.controlled_slope
+        return cls(
+            x=IndicatorDetailResponse.from_domain(relationship.x),
+            y=IndicatorDetailResponse.from_domain(relationship.y),
+            control=(
+                IndicatorDetailResponse.from_domain(relationship.control)
+                if relationship.control
+                else None
+            ),
+            log10_codes=list(relationship.log10_codes),
+            sexes={code: sex.value for code, sex in relationship.sexes},
+            first_year=relationship.first_year,
+            last_year=relationship.last_year,
+            n=relationship.n,
+            pearson=CorrelationResponse.from_domain(relationship.pearson),
+            spearman=CorrelationResponse.from_domain(relationship.spearman),
+            intercept=relationship.intercept,
+            slope=SlopeResponse.from_domain(relationship.slope),
+            controlled_slope=SlopeResponse.from_domain(controlled) if controlled else None,
+            figure=figure,
         )
 
 

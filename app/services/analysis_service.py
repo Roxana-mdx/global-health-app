@@ -21,6 +21,9 @@ from app.repositories.analysis_repository import AnalysisRepository
 from app.services.analysis_table import LOG10_INDICATORS, analysis_table, apply_log10
 from app.services.sexes import sex_to_average
 
+# The five years before COVID-19: a mean over five years is more robust than one year.
+DEFAULT_FIRST_YEAR = 2015
+DEFAULT_LAST_YEAR = 2019
 # Fewer countries would make a correlation or a slope meaningless.
 MIN_COUNTRIES = 10
 
@@ -84,6 +87,10 @@ class AnalysisService:
                 f"only {len(pairs)} countries have all the values; at least "
                 f"{MIN_COUNTRIES} are needed"
             )
+
+        for name, code in wanted.items():
+            if pairs[name].nunique() < 2:
+                raise InvalidQueryError(f"{code} has the same value in every country")
 
         pearson = stats.pearsonr(pairs["x"], pairs["y"])
         spearman = stats.spearmanr(pairs["x"], pairs["y"])
